@@ -9,6 +9,10 @@ namespace MMDPlayerForVR.PmxImporter.Parsers
 {
     public class PmxParser
     {
+        private const float SUPPORTED_VERSION_2_0 = 2.0f;
+        private const float SUPPORTED_VERSION_2_1 = 2.1f;
+        private const float VERSION_COMPARISON_EPSILON = 0.0001f;
+
         private int _additionalUvCount;
 
         public PmxParser()
@@ -78,7 +82,17 @@ namespace MMDPlayerForVR.PmxImporter.Parsers
                 throw new FormatException("Invalid PMX signature.");
             }
 
-            doc.Version = reader.ReadSingle().ToString("F1");
+            float version = reader.ReadSingle();
+            bool isSupportedVersion = !float.IsNaN(version) && !float.IsInfinity(version)
+                && (Math.Abs(version - SUPPORTED_VERSION_2_0) <= VERSION_COMPARISON_EPSILON
+                    || Math.Abs(version - SUPPORTED_VERSION_2_1) <= VERSION_COMPARISON_EPSILON);
+            if (!isSupportedVersion)
+            {
+                throw new FormatException(
+                    $"Unsupported PMX version: {version:F1}. Supported versions: {SUPPORTED_VERSION_2_0:F1}, {SUPPORTED_VERSION_2_1:F1}.");
+            }
+
+            doc.Version = version.ToString("F1");
             byte globalCount = reader.ReadByte();
             byte[] globals = reader.ReadBytes(globalCount);
 
