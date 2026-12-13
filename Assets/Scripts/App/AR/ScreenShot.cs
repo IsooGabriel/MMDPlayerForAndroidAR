@@ -56,28 +56,36 @@ namespace MMDPlayerForVR
 
                 ShutterSoundPlay();
                 _playerLogService.Log("[Photo]音");
-                var tex = ScreenCapture.CaptureScreenshotAsTexture();
-
-                _playerLogService.Log("[Photo]エンコード");
-                DisplayPhotoSample(tex);
-                byte[] png = tex.EncodeToPNG();
-
-                _playerLogService.Log("[Photo]名前作る");
-                string fileName = $"MMD4AR_{_pmxRuntimeLoader.pmxName}" +
-                                    $"_{Path.GetFileNameWithoutExtension(_pmxRuntimeLoader.vmdFilePath)}" +
-                                    $"_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.png";
-
-                string path = Path.Combine(Application.persistentDataPath, fileName);
-
-                _playerLogService.Log("[Photo]tmp保存");
-                File.WriteAllBytes(path, png);
-                _gallerySaver.TrySave(png, fileName, out string error);
-                if (error != null)
+                Texture2D tex = ScreenCapture.CaptureScreenshotAsTexture();
+                byte[] png;
+                string fileName;
+                string path;
+                string error;
+                try
                 {
-                    _playerLogService.LogError(error);
-                }
+                    _playerLogService.Log("[Photo]エンコード");
+                    DisplayPhotoSample(tex);
+                    png = tex.EncodeToPNG();
 
-                Destroy(tex); // 必ず破棄する(しないとメモリリーク)
+                    _playerLogService.Log("[Photo]名前作る");
+                    fileName = $"MMD4AR_{_pmxRuntimeLoader.pmxName}" +
+                                        $"_{Path.GetFileNameWithoutExtension(_pmxRuntimeLoader.vmdFilePath)}" +
+                                        $"_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.png";
+
+                    path = Path.Combine(Application.persistentDataPath, fileName);
+
+                    _playerLogService.Log("[Photo]tmp保存");
+                    File.WriteAllBytes(path, png);
+                    _gallerySaver.TrySave(png, fileName, out error);
+                    if (error != null)
+                    {
+                        _playerLogService.LogError(error);
+                    }
+                }
+                finally
+                {
+                    Destroy(tex); // 必ず破棄する(しないとメモリリーク)
+                }
                 _playerLogService.Log($"Saved: {path} ({png.Length} bytes)");
             }
             catch (Exception e)
