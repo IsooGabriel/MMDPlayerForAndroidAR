@@ -11,6 +11,9 @@ public static class TgaDecoder
 {
     public static DecodedImage Decode(byte[] d)
     {
+        if (d == null || d.Length < 18)
+            throw new FormatException("TGAヘッダーが不足しています");
+
         int idLen = d[0], cmType = d[1], type = d[2];
         int cmLen = d[5] | d[6] << 8, cmBits = d[7];
         int w = d[12] | d[13] << 8, h = d[14] | d[15] << 8;
@@ -20,8 +23,14 @@ public static class TgaDecoder
         if ((type != 2 && type != 10) || (bpp != 24 && bpp != 32))
             throw new NotSupportedException($"TGA type={type}, bpp={bpp}");
 
+        if (w <= 0 || h <= 0 || (long)w * h > int.MaxValue / 4)
+            throw new FormatException("TGAのサイズが不正です");
+
         int bytesPP = bpp / 8;
-        int pos = 18 + idLen + (cmType == 1 ? cmLen * ((cmBits + 7) / 8) : 0);
+        long dataStart = 18L + idLen + (cmType == 1 ? (long)cmLen * ((cmBits + 7) / 8) : 0);
+        if (dataStart > d.Length)
+            throw new FormatException("TGAのピクセルデータが不足しています");
+        int pos = (int)dataStart;
         bool topLeft = (desc & 0x20) != 0;
         int total = w * h;
         var dst = new byte[total * 4];
@@ -33,11 +42,17 @@ public static class TgaDecoder
             int count = total; // 非RLEは全体を1パケット扱い
             if (rle)
             {
+                if (pos >= d.Length)
+                    throw new FormatException("TGAのRLEパケットヘッダーが不足しています");
                 int hd = d[pos++];
                 run = (hd & 0x80) != 0;
                 count = (hd & 0x7F) + 1;
             }
             count = Math.Min(count, total - i);
+
+            long requiredBytes = run ? bytesPP : (long)count * bytesPP;
+            if (pos + requiredBytes > d.Length)
+                throw new FormatException("TGAのピクセルデータが不足しています");
 
             byte b = 0, g = 0, r = 0, a = 255;
             if (run) { b = d[pos]; g = d[pos + 1]; r = d[pos + 2]; if (bytesPP == 4) a = d[pos + 3]; pos += bytesPP; }
