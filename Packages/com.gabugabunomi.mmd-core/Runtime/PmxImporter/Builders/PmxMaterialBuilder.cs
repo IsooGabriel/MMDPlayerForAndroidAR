@@ -177,8 +177,8 @@ namespace MMDPlayerForVR.PmxImporter.Builders
                     }
                 }
                 else if(bytes.Length >= 2 &&
-                        bytes[0] == 42 &&
-                        bytes[1] == 4D)
+                        bytes[0] == 0x42 &&
+                        bytes[1] == 0x4D)
                 {
                     Debug.Log($"[PmxMaterialBuilder] {path}is bmp image");
                     return BmpLoader.Load(bytes);
