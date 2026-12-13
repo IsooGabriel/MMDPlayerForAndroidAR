@@ -421,8 +421,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30c51747bfb93e0438056891445fd9d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  pmxFilePath: C:\Users\GabuGabuNoMi\Documents\Git\MMDPlayerForVR\Assets\mmdModels\sanae\sanae.pmx
+  pmxFilePath: '"C:\Users\user\Downloads\GigiMurin\pmx\GigiMurin.pmx"'
+  vmdFilePath:
   loadOnStart: 1
+  skipLegIk: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
