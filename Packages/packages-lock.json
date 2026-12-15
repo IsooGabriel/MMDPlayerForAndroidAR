@@ -1,16 +1,18 @@
 {
   "dependencies": {
     "com.gabugabunomi.mmd-android": {
-      "version": "file:com.gabugabunomi.mmd-android",
+      "version": "https://github.com/IsooGabriel/mmd-android.git#v0.1.0",
       "depth": 0,
-      "source": "embedded",
-      "dependencies": {}
+      "source": "git",
+      "dependencies": {},
+      "hash": "618546cc9d7ad3187128a0aa29b7b9ada0daf13f"
     },
     "com.gabugabunomi.mmd-core": {
-      "version": "file:com.gabugabunomi.mmd-core",
+      "version": "https://github.com/IsooGabriel/mmd-core.git#v0.1.0",
       "depth": 0,
-      "source": "embedded",
-      "dependencies": {}
+      "source": "git",
+      "dependencies": {},
+      "hash": "4908324917ec74a02f55b1707e908823a9f0b449"
     },
     "com.unity.ai.navigation": {
       "version": "2.0.13",
