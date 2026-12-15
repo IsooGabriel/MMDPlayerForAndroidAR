@@ -1,0 +1,7 @@
+{
+  "name": "com.gabugabunomi.mmd-android",
+  "version": "0.1.0",
+  "displayName": "MMD Android",
+  "description": "MMD Coreを、Android(ファイル選択・フォルダ権限・ギャラリー保存など)で使うための対応コード。",
+  "unity": "6000.0"
+}
